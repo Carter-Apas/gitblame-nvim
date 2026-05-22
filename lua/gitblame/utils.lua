@@ -37,7 +37,7 @@ end
 ---@field on_exit? fun(code: number)
 ---@field input? string
 
----@param cmd string
+---@param cmd string|string[]
 ---@param opts? StartJobOptions
 ---@return number | 'the job id'
 function M.start_job(cmd, opts)
@@ -142,8 +142,17 @@ function M.copy_to_clipboard(text)
 end
 
 ---@param command string
----@return string
+---@return string|string[]
 function M.make_local_command(command)
+    local git_command = command:match("^git%s+(.+)$")
+    if git_command then
+        local args = { "git", "-C", vim.fn.expand("%:p:h") }
+        for arg in git_command:gmatch("%S+") do
+            table.insert(args, arg)
+        end
+        return args
+    end
+
     return "cd " .. vim.fn.shellescape(vim.fn.expand("%:p:h")) .. " && " .. command
 end
 

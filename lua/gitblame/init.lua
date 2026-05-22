@@ -462,7 +462,7 @@ end
 
 ---@param callback fun(current_author: string)
 local function find_current_author(callback)
-    start_job("git config --get user.name", {
+    start_job(utils.make_local_command("git config --get user.name"), {
         ---@param data string[]
         on_stdout = function(data)
             current_author = data[1]
@@ -530,7 +530,7 @@ end
 ---Returns SHA for the latest commit to the current branch.
 ---@param callback fun(sha: string)
 local function get_latest_sha(callback)
-    start_job("git rev-parse HEAD", {
+    start_job(utils.make_local_command("git rev-parse HEAD"), {
         on_stdout = function(data)
             callback(data[1])
         end,
