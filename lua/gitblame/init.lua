@@ -478,6 +478,10 @@ local function clear_files_data()
 end
 
 local function handle_buf_enter()
+    if vim.v.vim_did_enter ~= 1 then
+        return
+    end
+
     git.get_repo_root(function(git_repo_path)
         if git_repo_path == "" then
             return
@@ -491,7 +495,16 @@ end
 
 local function init()
     vim.schedule(function()
-        find_current_author(show_blame_info)
+        find_current_author(function()
+            if vim.v.vim_did_enter == 1 then
+                show_blame_info()
+            else
+                vim.api.nvim_create_autocmd("VimEnter", {
+                    once = true,
+                    callback = show_blame_info,
+                })
+            end
+        end)
     end)
 end
 
@@ -750,6 +763,7 @@ local function set_autocmds()
     autocmd("InsertEnter", { callback = clear_virtual_text, group = group })
     autocmd("TextChanged", { callback = handle_text_changed, group = group })
     autocmd("InsertLeave", { callback = handle_insert_leave, group = group })
+    autocmd("BufReadPost", { callback = handle_text_changed, group = group })
     autocmd("BufEnter", { callback = handle_buf_enter, group = group })
     autocmd("BufDelete", { callback = cleanup_file_data, group = group })
 end
